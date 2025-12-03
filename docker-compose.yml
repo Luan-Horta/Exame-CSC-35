@@ -1,0 +1,34 @@
+services:
+  servidor:
+    build: .
+    environment:
+      - SERVICE=servidor
+      - LISTEN_ADDR=:9000
+    networks:
+      - labnet
+
+  ponte:
+    build: .
+    environment:
+      - SERVICE=ponte
+      - LISTEN_ADDR=:8080
+      - SERVER_ADDR=servidor:9000
+    depends_on:
+      - servidor
+    networks:
+      - labnet
+
+  usuario:
+    build: .
+    environment:
+      - SERVICE=usuario
+      - PONTE_ADDR=ponte:8080
+      - TARGET_URL=http://www.comp.ita.br/~alonso/ensino.html
+    depends_on:
+      - ponte
+    networks:
+      - labnet
+
+networks:
+  labnet:
+    driver: bridge
